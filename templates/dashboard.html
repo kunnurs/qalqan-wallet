@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Qalqan Wallet{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-bottom: 40px;">
+    <h1 style="font-size: 2.5rem; font-weight: 800; margin: 0; letter-spacing: -0.02em; color: #ffffff;">
+        Welcome, {{ login }}
+    </h1>
+    <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 8px;">Manage your crypto assets and security insights.</p>
+</div>
+
+<div class="balance-card">
+    <span style="text-transform: uppercase; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.1em; color: var(--text-muted);">Total Balance</span>
+    <div style="font-size: 4rem; font-weight: 800; margin: 15px 0; display: flex; align-items: baseline; gap: 15px; color: #ffffff;">
+        {{ "%.2f"|format(balance) }}
+        <span style="font-size: 1.5rem; font-weight: 500; color: var(--text-muted);">QLC</span>
+    </div>
+    <div style="display: flex; gap: 20px; margin-top: 20px;">
+        <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 8px 16px; border-radius: 100px; font-size: 0.85rem; font-weight: 500; color: #10b981;">
+            <i class="fa-solid fa-circle" style="font-size: 0.5rem; margin-right: 8px; vertical-align: middle;"></i> Active Wallet
+        </div>
+    </div>
+</div>
+
+<div class="wallet-address-container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <span style="display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em;">Your Wallet Address</span>
+            <span class="short-address" style="font-size: 1.1rem; color: #fff; letter-spacing: 0.5px; font-family: 'JetBrains Mono', monospace;">{{ wallet_address[:12] }}...{{ wallet_address[-10:] }}</span>
+            <span id="full-wallet-address" style="display: none;">{{ wallet_address }}</span>
+        </div>
+        <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()" style="background: var(--accent); border: none; color: white; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;">
+            <i class="fa-solid fa-copy" id="copyIcon" style="margin-right: 8px;"></i> <span id="copyText">Copy</span>
+        </button>
+    </div>
+</div>
+
+<h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 25px; color: #ffffff;">Quick Actions</h2>
+<div class="action-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;">
+    <a href="{{ url_for('wallet.transfer', login=login) }}" class="action-card">
+        <div style="font-size: 1.8rem; margin-bottom: 16px; color: var(--accent);"><i class="fa-solid fa-paper-plane"></i></div>
+        <h3 style="margin: 0 0 8px 0; font-size: 1.25rem;">Send Funds</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Fast and secure transfers.</p>
+    </a>
+
+    <a href="{{ url_for('analytics.transactions', login=login) }}" class="action-card">
+        <div style="font-size: 1.8rem; margin-bottom: 16px; color: var(--accent);"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <h3 style="margin: 0 0 8px 0; font-size: 1.25rem;">History</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">View recent activity.</p>
+    </a>
+
+    <a href="{{ url_for('analytics.analytics', login=login) }}" class="action-card">
+        <div style="font-size: 1.8rem; margin-bottom: 16px; color: var(--accent);"><i class="fa-solid fa-chart-line"></i></div>
+        <h3 style="margin: 0 0 8px 0; font-size: 1.25rem;">Analytics</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Smart spending charts.</p>
+    </a>
+
+    <a href="{{ url_for('analytics.run_ml_analysis', login=login) }}" class="action-card">
+        <div style="font-size: 1.8rem; margin-bottom: 16px; color: var(--accent);"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3 style="margin: 0 0 8px 0; font-size: 1.25rem;">Security</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">AI anomaly detection.</p>
+    </a>
+</div>
+
+<style>
+.copy-btn:active {
+    transform: scale(0.92);
+    filter: brightness(1.2);
+}
+
+.copy-success {
+    background: #10b981 !important;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+.action-card {
+    transition: transform 0.2s ease;
+}
+
+.action-card:active {
+    transform: scale(0.96);
+}
+</style>
+
+<script>
+function copyToClipboard() {
+    const address = document.getElementById('full-wallet-address').innerText;
+    const btn = document.getElementById('copyBtn');
+    const icon = document.getElementById('copyIcon');
+    const text = document.getElementById('copyText');
+
+    navigator.clipboard.writeText(address).then(() => {
+        const originalBg = btn.style.background;
+        const originalText = text.innerText;
+
+        btn.classList.add('copy-success');
+        text.innerText = 'Copied!';
+        icon.classList.replace('fa-copy', 'fa-check');
+
+        setTimeout(() => {
+            btn.classList.remove('copy-success');
+            text.innerText = originalText;
+            icon.classList.replace('fa-check', 'fa-copy');
+        }, 2000);
+    });
+}
+</script>
+{% endblock %}

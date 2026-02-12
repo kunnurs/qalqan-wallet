@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Recover - Qalqan Wallet{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h1 class="auth-title">Restore Access</h1>
+        <p class="auth-subtitle">Reset password using your 23-word seed phrase</p>
+
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="login">Login</label>
+                <input type="text" id="login" name="login" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label for="seed_phrase">Seed Phrase</label>
+                <textarea id="seed_phrase" name="seed_phrase" class="form-input" style="height: 80px; padding: 10px;" required placeholder="word1 word2 ..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="new_password">New Password</label>
+                <input type="password" id="new_password" name="new_password" class="form-input" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Restore & Update</button>
+            <div class="auth-footer">
+                <a href="{{ url_for('auth.login') }}">Back to Login</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

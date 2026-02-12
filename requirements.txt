@@ -1,0 +1,8 @@
+Flask
+Flask-SQLAlchemy
+psycopg2-binary
+Werkzeug
+cryptography
+pandas
+matplotlib
+scikit-learn

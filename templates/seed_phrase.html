@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Your Seed Phrase - Qalqan Wallet{% endblock %}
+
+{% block content %}
+<div class="seed-phrase-container">
+    <div class="seed-phrase-card">
+        <div class="warning-banner">
+            <h1>⚠️ IMPORTANT - Read Carefully</h1>
+            <p>Your wallet has been created successfully!</p>
+        </div>
+
+        <div class="seed-section">
+            <h2>Your Seed Phrase (Recovery Key)</h2>
+            <p class="seed-warning">
+                This 23-word phrase is the ONLY way to recover your wallet.
+                <strong>Write it down and store it safely.</strong>
+            </p>
+
+            <div class="seed-phrase-display">
+                {% set words = seed_phrase.split() %}
+                {% for word in words %}
+                <div class="seed-word">
+                    <span class="seed-number">{{ loop.index }}</span>
+                    <span class="seed-text">{{ word }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button id="copySeedBtn" class="btn btn-secondary btn-block" onclick="copySeedPhrase()" style="transition: all 0.2s ease; cursor: pointer;">
+                Copy Seed Phrase
+            </button>
+        </div>
+
+        <div class="wallet-info">
+            <h3>Wallet Information</h3>
+            <div class="info-row">
+                <span class="info-label">Login:</span>
+                <span class="info-value">{{ login }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Wallet Address:</span>
+                <span class="info-value mono">{{ wallet_address[:20] }}...</span>
+            </div>
+        </div>
+
+        <div class="security-checklist">
+            <h3>Security Checklist</h3>
+            <ul>
+                <li> Write down your seed phrase on paper</li>
+                <li> Store it in a safe place (not on your computer)</li>
+                <li> Never share your seed phrase with anyone</li>
+                <li> Never store it digitally (no screenshots!)</li>
+                <li> If you lose it, you lose access to your wallet forever</li>
+            </ul>
+        </div>
+
+        <div class="seed-confirmation">
+            <p><strong>Have you written down your seed phrase?</strong></p>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-block">
+                Yes, I've Saved It - Continue to Login
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+const seedPhrase = "{{ seed_phrase }}";
+
+function copySeedPhrase() {
+    navigator.clipboard.writeText(seedPhrase).then(() => {
+        const btn = document.getElementById('copySeedBtn');
+        const originalText = 'Copy Seed Phrase';
+
+        btn.textContent = 'Copied!';
+        btn.classList.add('copy-active');
+
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('copy-active');
+        }, 2000);
+    });
+}
+</script>
+
+<style>
+#copySeedBtn:active {
+    transform: scale(0.95) !important;
+}
+
+.copy-active {
+    background: var(--success) !important;
+    border-color: var(--success) !important;
+    color: white !important;
+}
+
+.seed-phrase-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--spacing-xl) 0;
+}
+
+.seed-phrase-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-xl);
+}
+
+.warning-banner {
+    background: rgba(245, 158, 11, 0.1);
+    border: 2px solid var(--warning);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+    text-align: center;
+}
+
+.warning-banner h1 {
+    color: var(--warning);
+    margin-bottom: var(--spacing-sm);
+}
+
+.seed-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.seed-section h2 {
+    margin-bottom: var(--spacing-md);
+}
+
+.seed-warning {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-lg);
+    font-size: 14px;
+}
+
+.seed-phrase-display {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--spacing-md);
+    background: var(--bg-input);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.seed-word {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+}
+
+.seed-number {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    min-width: 20px;
+}
+
+.seed-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.wallet-info {
+    background: var(--bg-card);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-xl);
+}
+
+.wallet-info h3 {
+    margin-bottom: var(--spacing-md);
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.info-value {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.security-checklist {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.security-checklist h3 {
+    color: var(--danger);
+    margin-bottom: var(--spacing-md);
+}
+
+.security-checklist ul {
+    list-style: none;
+}
+
+.security-checklist li {
+    padding: var(--spacing-sm) 0;
+    font-size: 14px;
+}
+
+.seed-confirmation {
+    text-align: center;
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--border-subtle);
+}
+
+.seed-confirmation p {
+    margin-bottom: var(--spacing-md);
+    font-weight: 600;
+}
+</style>
+{% endblock %}

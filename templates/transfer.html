@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Send - Qalqan Wallet{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Send Money</h1>
+    <p>Transfer funds to another wallet</p>
+</div>
+<div class="transfer-container">
+    <div class="transfer-card">
+        <div class="balance-info">
+            <div class="balance-info-label">Available Balance</div>
+            <div class="balance-info-amount">{{ "%.2f"|format(balance) }} QLC</div>
+        </div>
+        <form method="POST" action="{{ url_for('wallet.transfer', login=login) }}" class="auth-form" id="transferForm">
+            <div class="form-group">
+                <label for="receiver_address">Recipient Wallet Address</label>
+                <input type="text" id="receiver_address" name="receiver_address" class="form-input mono" placeholder="0x..." required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="amount">Amount (QLC)</label>
+                <input type="number" id="amount" name="amount" class="form-input" placeholder="0.00" step="0.01" min="0.01" max="{{ balance }}" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Your Password</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="Enter password to sign transaction" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Sign & Send Transaction</button>
+                <a href="{{ url_for('wallet.dashboard', login=login) }}" class="btn btn-secondary btn-block">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="processing-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 15, 19, 0.98); backdrop-filter: blur(12px); z-index: 10000; align-items: center; justify-content: center;">
+    <div style="width: 100%; max-width: 400px; padding: 40px;">
+        <h2 style="font-size: 1.1rem; color: #fff; text-align: center; border-bottom: 1px solid #232a33; padding-bottom: 15px;">ENCRYPTION ENGINE</h2>
+        <div id="check-list" style="display: flex; flex-direction: column; gap: 20px;">
+            <div id="step-1" style="opacity: 0.5;"><i class="fas fa-circle"></i> ADDRESS_VALIDATION</div>
+            <div id="step-2" style="opacity: 0.5;"><i class="fas fa-circle"></i> KEY_INTEGRITY_CHECK</div>
+            <div id="step-3" style="opacity: 0.5;"><i class="fas fa-circle"></i> ML_ANOMALY_SCAN</div>
+            <div id="step-4" style="opacity: 0.5;"><i class="fas fa-circle"></i> SIGNING_TRANSACTION</div>
+        </div>
+        <div id="error-message" style="display: none; margin-top: 30px; padding: 15px; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444;">
+            <span id="error-text">VERIFICATION_FAILED</span>
+            <button onclick="location.reload()" style="display: block; width: 100%; margin-top: 10px;">RETRY</button>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('transferForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const recipient = document.getElementById('receiver_address').value;
+    const password = document.getElementById('password').value;
+    const overlay = document.getElementById('processing-overlay');
+    const errorBlock = document.getElementById('error-message');
+    const errorText = document.getElementById('error-text');
+    overlay.style.display = 'flex';
+    const updateStatus = (stepIdx, state, msg = null) => {
+        const stepEl = document.getElementById(`step-${stepIdx + 1}`);
+        const icon = stepEl.querySelector('i');
+        stepEl.style.opacity = '1';
+        if (state === 'loading') icon.className = 'fas fa-circle-notch fa-spin';
+        else if (state === 'success') { icon.className = 'fas fa-check'; icon.style.color = '#10b981'; }
+        else if (state === 'error') { icon.className = 'fas fa-times'; icon.style.color = '#ef4444'; errorText.innerText = msg; errorBlock.style.display = 'block'; }
+    };
+    try {
+        updateStatus(0, 'loading');
+        const response = await fetch('/verify_transfer', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'same-origin',
+            body: JSON.stringify({"receiver_address": recipient, "password": password})
+        });
+        const result = await response.json();
+        if (!response.ok) { updateStatus(result.step - 1, 'error', result.message); return; }
+        updateStatus(0, 'success');
+        for (let i = 1; i < 4; i++) {
+            updateStatus(i, 'loading');
+            await new Promise(r => setTimeout(r, 1000));
+            updateStatus(i, 'success');
+        }
+        setTimeout(() => form.submit(), 400);
+    } catch (err) { updateStatus(0, 'error', 'CONNECTION_LOST'); }
+});
+</script>
+{% endblock %}

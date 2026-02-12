@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}History - Qalqan Wallet{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Transaction History</h1>
+    <p>All transactions for {{ login }}</p>
+</div>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="transactions-actions">
+    <a href="{{ url_for('analytics.export_csv', login=login) }}" class="btn btn-secondary">
+        Export CSV
+    </a>
+    <a href="{{ url_for('analytics.export_json', login=login) }}" class="btn btn-secondary">
+        Export JSON
+    </a>
+    <a href="{{ url_for('analytics.run_ml_analysis', login=login) }}" class="btn btn-primary">
+        Run ML Analysis
+    </a>
+</div>
+
+{% if transactions %}
+<div class="transaction-list">
+    {% for tx in transactions %}
+    <div class="transaction-item {% if tx.is_suspicious %}suspicious{% endif %}">
+        <div class="transaction-header">
+            <span class="transaction-type {% if tx.sender_address == wallet_address %}sent{% else %}received{% endif %}">
+                {% if tx.sender_address == wallet_address %}SENT{% else %}RECEIVED{% endif %}
+            </span>
+            <span class="transaction-amount">
+                {% if tx.sender_address == wallet_address %}-{% else %}+{% endif %}{{ "%.2f"|format(tx.amount) }} QLC
+            </span>
+        </div>
+
+        <div class="transaction-details">
+            <div class="transaction-detail-row">
+                <span class="transaction-detail-label">From</span>
+                <span class="transaction-detail-value mono">{{ tx.sender_address[:10] }}...{{ tx.sender_address[-8:] }}</span>
+            </div>
+            <div class="transaction-detail-row">
+                <span class="transaction-detail-label">To</span>
+                <span class="transaction-detail-value mono">{{ tx.receiver_address[:10] }}...{{ tx.receiver_address[-8:] }}</span>
+            </div>
+            <div class="transaction-detail-row">
+                <span class="transaction-detail-label">Time</span>
+                <span class="transaction-detail-value">{{ tx.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+            </div>
+            <div class="transaction-detail-row">
+                <span class="transaction-detail-label">Signature</span>
+                <span class="transaction-detail-value mono">{{ tx.signature[:16] }}...</span>
+            </div>
+
+            {% if tx.is_suspicious %}
+            <div class="transaction-warning">
+                 SUSPICIOUS: Anomaly Score {{ "%.3f"|format(tx.anomaly_score) if tx.anomaly_score else 'N/A' }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>No Transactions</h2>
+    <p>You haven't made any transactions yet</p>
+    <a href="{{ url_for('wallet.transfer', login=login) }}" class="btn btn-primary">
+        Send Money
+    </a>
+</div>
+{% endif %}
+{% endblock %}
