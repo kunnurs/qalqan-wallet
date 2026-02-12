@@ -93,12 +93,12 @@ FinalProject/
 ├── requirements.txt            # Python dependencies
 ├── .gitignore                  # Git ignore rules
 │
-├── routes/                     # 🌐 Presentation Layer (Flask Blueprints)
+├── routes/                     #  Presentation Layer (Flask Blueprints)
 │   ├── auth.py                 # Authentication & registration
 │   ├── wallet.py               # Transfers & balance operations
 │   └── analytics.py            # Transaction history & ML analytics
 │
-├── services/                   # ⚙️ Service Layer (Business Logic)
+├── services/                   #  Service Layer (Business Logic)
 │   ├── user_service.py         # User management
 │   ├── wallet_service.py       # Wallet operations & key encryption
 │   ├── transaction_service.py  # Atomic transfer engine
@@ -106,14 +106,14 @@ FinalProject/
 │   ├── analytics_service.py    # Transaction statistics
 │   └── export_service.py       # Data export (CSV/JSON)
 │
-├── utils/                      # 🔒 Cryptography & Utilities
+├── utils/                      #  Cryptography & Utilities
 │   ├── encryption.py           # RSA key generation & Fernet encryption
 │   ├── security.py             # Password hashing & signature verification
 │   ├── seed_phrase.py          # 12-word seed phrase generation
 │   ├── logger.py               # Audit logging
 │   └── errors.py               # Exception handling
 │
-├── templates/                  # 🎨 UI Templates (Jinja2)
+├── templates/                  #  UI Templates (Jinja2)
 │   ├── base.html               # Base template with navigation
 │   ├── index.html              # Landing page
 │   ├── login.html              # Login form
@@ -126,16 +126,16 @@ FinalProject/
 │   ├── 404.html                # Not found error
 │   └── 500.html                # Server error
 │
-├── static/                     # 💅 Stylesheets
+├── static/                     #  Stylesheets
 │   └── style.css               # Professional fintech UI
 │
-├── logs/                       # 📋 Audit Logs
+├── logs/                       #  Audit Logs
 │   └── app.log                 # All system events logged here
 │
-├── exports/                    # 📊 Generated Exports
+├── exports/                    #  Generated Exports
 │   └── [user]_transactions_[timestamp].csv/json
 │
-└── .venv/                      # 🐍 Virtual Environment
+└── .venv/                      #  Virtual Environment
 ```
 
 ---
