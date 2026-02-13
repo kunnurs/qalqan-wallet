@@ -109,7 +109,7 @@ FinalProject/
 ├── utils/                      #  Cryptography & Utilities
 │   ├── encryption.py           # RSA key generation & Fernet encryption
 │   ├── security.py             # Password hashing & signature verification
-│   ├── seed_phrase.py          # 12-word seed phrase generation
+│   ├── seed_phrase.py          # 23-word seed phrase generation
 │   ├── logger.py               # Audit logging
 │   └── errors.py               # Exception handling
 │
